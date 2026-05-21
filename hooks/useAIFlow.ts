@@ -1,7 +1,7 @@
 import { useCallback } from 'react'
 import type { ConversationMode } from '@/types'
-import { RESPONSES, WORKFLOW_STEPS } from '@/lib/simulation/responses'
-import { streamText, detectMode } from '@/lib/simulation/engine'
+import { getResponses, getWorkflowSteps } from '@/lib/simulation/responses'
+import { streamText, detectMode, detectLanguage } from '@/lib/simulation/engine'
 import { useWorkspaceStore } from '@/lib/store/workspace'
 
 export function useAIFlow() {
@@ -16,8 +16,9 @@ export function useAIFlow() {
     async (userInput: string) => {
       if (store.isFlowRunning) return
       const mode: ConversationMode = detectMode(userInput)
-      const responses = RESPONSES[mode]
-      const steps = WORKFLOW_STEPS[mode]
+      const lang = detectLanguage(userInput)
+      const responses = getResponses(lang, mode)
+      const steps = getWorkflowSteps(lang, mode)
 
       store.setFlowRunning(true)
       resetStatuses()

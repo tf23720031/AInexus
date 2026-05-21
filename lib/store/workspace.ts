@@ -1,6 +1,7 @@
 import { create } from 'zustand'
 import type { AIName, AIStatus, Conversation, Message, WorkflowStep } from '@/types'
-import { DEMO_CONVERSATIONS } from '@/lib/simulation/responses'
+import type { Language } from '@/lib/i18n'
+import { getDemoConversations } from '@/lib/simulation/responses'
 
 interface WorkspaceStore {
   conversations: Conversation[]
@@ -10,6 +11,8 @@ interface WorkspaceStore {
   tokenUsage: number
   tokenLimit: number
   isFlowRunning: boolean
+  language: Language
+  setLanguage: (lang: Language) => void
 
   setActiveConversation: (id: string) => void
   sendUserMessage: (content: string) => void
@@ -24,8 +27,8 @@ interface WorkspaceStore {
 }
 
 export const useWorkspaceStore = create<WorkspaceStore>((set, get) => ({
-  conversations: DEMO_CONVERSATIONS,
-  activeConversationId: DEMO_CONVERSATIONS[0].id,
+  conversations: getDemoConversations('zh'),
+  activeConversationId: getDemoConversations('zh')[0].id,
   aiStatuses: {
     ChatGPT: 'idle',
     Claude: 'idle',
@@ -37,6 +40,13 @@ export const useWorkspaceStore = create<WorkspaceStore>((set, get) => ({
   tokenUsage: 0,
   tokenLimit: 10000,
   isFlowRunning: false,
+  language: 'zh' as Language,
+
+  setLanguage: (lang) => set(() => ({
+    language: lang,
+    conversations: getDemoConversations(lang),
+    activeConversationId: getDemoConversations(lang)[0].id,
+  })),
 
   setActiveConversation: (id) => set({ activeConversationId: id }),
 

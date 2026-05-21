@@ -1,4 +1,5 @@
 import type { ConversationMode } from '@/types'
+import type { Language } from '@/lib/i18n'
 
 const CODE_KEYWORDS = ['bug', 'error', 'fix', 'debug', 'code', 'function', 'python', 'crash', 'exception', 'traceback', 'script']
 const REPORT_KEYWORDS = ['report', 'draft', 'write', 'summary', 'document', 'analysis', 'essay']
@@ -10,6 +11,10 @@ export function detectMode(input: string): ConversationMode {
   if (REPORT_KEYWORDS.some((k) => lower.includes(k))) return 'report'
   if (CODE_KEYWORDS.some((k) => lower.includes(k))) return 'code_debug'
   return 'code_debug'
+}
+
+export function detectLanguage(input: string): Language {
+  return /[一-鿿㐀-䶿]/.test(input) ? 'zh' : 'en'
 }
 
 export function streamText(
