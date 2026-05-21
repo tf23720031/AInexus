@@ -6,14 +6,6 @@ export type AIStatus = 'idle' | 'thinking' | 'done'
 
 export type WorkflowStepStatus = 'pending' | 'active' | 'done'
 
-export interface AIConfig {
-  name: AIName
-  role: string
-  color: string
-  bgColor: string
-  initials: string
-}
-
 export interface Message {
   id: string
   type: 'user' | 'ai'
