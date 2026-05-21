@@ -24,6 +24,11 @@ interface WorkspaceStore {
   setWorkflowStepStatus: (stepId: string, status: WorkflowStep['status']) => void
   incrementTokens: (amount: number) => void
   setFlowRunning: (running: boolean) => void
+
+  // Real backend support
+  addBackendConversation: (id: string, title: string, mode: string) => void
+  loadBackendConversations: (convs: Array<{ id: string; title: string; mode: string; messages: Message[] }>) => void
+  invalidateMessagesAfter: (convId: string, timestamp: number) => void
 }
 
 export const useWorkspaceStore = create<WorkspaceStore>((set, get) => ({
@@ -42,11 +47,12 @@ export const useWorkspaceStore = create<WorkspaceStore>((set, get) => ({
   isFlowRunning: false,
   language: 'zh' as Language,
 
-  setLanguage: (lang) => set(() => ({
-    language: lang,
-    conversations: getDemoConversations(lang),
-    activeConversationId: getDemoConversations(lang)[0].id,
-  })),
+  setLanguage: (lang) =>
+    set(() => ({
+      language: lang,
+      conversations: getDemoConversations(lang),
+      activeConversationId: getDemoConversations(lang)[0].id,
+    })),
 
   setActiveConversation: (id) => set({ activeConversationId: id }),
 
@@ -130,4 +136,45 @@ export const useWorkspaceStore = create<WorkspaceStore>((set, get) => ({
     })),
 
   setFlowRunning: (running) => set({ isFlowRunning: running }),
+
+  addBackendConversation: (id, title, mode) => {
+    const newConv: Conversation = {
+      id,
+      title,
+      mode: mode as Conversation['mode'],
+      messages: [],
+      preview: '',
+    }
+    set((state) => ({
+      conversations: [newConv, ...state.conversations],
+      activeConversationId: id,
+    }))
+  },
+
+  loadBackendConversations: (convs) => {
+    const mapped: Conversation[] = convs.map((c) => ({
+      id: c.id,
+      title: c.title,
+      mode: c.mode as Conversation['mode'],
+      messages: c.messages,
+      preview: c.messages.at(-1)?.content.slice(0, 50) ?? '',
+    }))
+    set({
+      conversations: mapped,
+      activeConversationId: mapped[0]?.id ?? null,
+    })
+  },
+
+  invalidateMessagesAfter: (convId, timestamp) => {
+    set((state) => ({
+      conversations: state.conversations.map((c) =>
+        c.id === convId
+          ? {
+              ...c,
+              messages: c.messages.filter((m) => m.timestamp <= timestamp),
+            }
+          : c
+      ),
+    }))
+  },
 }))

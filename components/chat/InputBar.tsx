@@ -1,17 +1,19 @@
 'use client'
 
 import { useState, useRef } from 'react'
-import { Send, Paperclip } from 'lucide-react'
+import { Send, Paperclip, Square } from 'lucide-react'
 import { useTranslation } from '@/lib/i18n'
 import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
 
 interface Props {
   onSend: (content: string) => void
+  onStop?: () => void
   disabled?: boolean
+  isStreaming?: boolean
 }
 
-export function InputBar({ onSend, disabled }: Props) {
+export function InputBar({ onSend, onStop, disabled, isStreaming }: Props) {
   const [value, setValue] = useState('')
   const textareaRef = useRef<HTMLTextAreaElement>(null)
   const { t } = useTranslation()
@@ -61,20 +63,32 @@ export function InputBar({ onSend, disabled }: Props) {
           value={value}
           onChange={handleInput}
           onKeyDown={handleKeyDown}
-          placeholder={t('chat.placeholder')}
-          disabled={disabled}
+          placeholder={isStreaming ? t('chat.generating') : t('chat.placeholder')}
+          disabled={disabled && !isStreaming}
           className="flex-1 resize-none bg-transparent text-sm outline-none placeholder:text-muted-foreground disabled:opacity-50 py-1"
           style={{ minHeight: '24px', maxHeight: '160px' }}
         />
 
-        <Button
-          size="sm"
-          onClick={handleSend}
-          disabled={!value.trim() || disabled}
-          className="mb-0.5 flex-shrink-0 h-8 w-8 p-0"
-        >
-          <Send className="w-3.5 h-3.5" />
-        </Button>
+        {isStreaming ? (
+          <Button
+            size="sm"
+            variant="destructive"
+            onClick={onStop}
+            className="mb-0.5 flex-shrink-0 h-8 w-8 p-0"
+            title={t('chat.stop')}
+          >
+            <Square className="w-3 h-3 fill-current" />
+          </Button>
+        ) : (
+          <Button
+            size="sm"
+            onClick={handleSend}
+            disabled={!value.trim() || disabled}
+            className="mb-0.5 flex-shrink-0 h-8 w-8 p-0"
+          >
+            <Send className="w-3.5 h-3.5" />
+          </Button>
+        )}
       </div>
       <p className="mt-1 text-center text-xs text-muted-foreground">
         {t('chat.disclaimer')}

@@ -13,7 +13,7 @@ export function ChatArea() {
   const { conversations, activeConversationId, isFlowRunning, sendUserMessage } =
     useWorkspaceStore()
   const { t } = useTranslation()
-  const { runFlow } = useAIFlow()
+  const { runFlow, stopFlow } = useAIFlow()
   const bottomRef = useRef<HTMLDivElement>(null)
 
   const conversation = conversations.find((c) => c.id === activeConversationId)
@@ -54,7 +54,12 @@ export function ChatArea() {
         </div>
       </ScrollArea>
 
-      <InputBar onSend={handleSend} disabled={isFlowRunning} />
+      <InputBar
+        onSend={handleSend}
+        onStop={stopFlow}
+        disabled={isFlowRunning}
+        isStreaming={isFlowRunning}
+      />
     </div>
   )
 }

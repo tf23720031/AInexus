@@ -1,8 +1,11 @@
 'use client'
 
+import { useRouter } from 'next/navigation'
 import { useWorkspaceStore } from '@/lib/store/workspace'
+import { useAuthStore } from '@/lib/store/auth'
 import { useTranslation } from '@/lib/i18n'
 import { AI_CONFIGS, ONLINE_MEMBERS } from '@/lib/ai-config'
+import { conversations as convApi } from '@/lib/api'
 import { cn } from '@/lib/utils'
 import {
   Plus,
@@ -27,16 +30,37 @@ function SectionHeader({ label }: { label: string }) {
 }
 
 export function Sidebar() {
-  const { conversations, activeConversationId, aiStatuses, setActiveConversation } =
+  const { conversations, activeConversationId, aiStatuses, setActiveConversation, addBackendConversation } =
     useWorkspaceStore()
+  const { isLoggedIn } = useAuthStore()
   const { t } = useTranslation()
+  const router = useRouter()
 
   const aiEntries = Object.values(AI_CONFIGS)
+
+  const handleNewChat = async () => {
+    if (isLoggedIn) {
+      try {
+        const conv = await convApi.create('New Conversation', 'code_debug')
+        addBackendConversation(conv.id, conv.title, conv.mode)
+      } catch {
+        // fallback: just add a local conversation
+        addBackendConversation(`local-${Date.now()}`, t('chat.newChat'), 'code_debug')
+      }
+    } else {
+      addBackendConversation(`local-${Date.now()}`, t('chat.newChat'), 'code_debug')
+    }
+  }
 
   return (
     <aside className="flex flex-col w-60 border-r bg-background flex-shrink-0">
       <div className="p-3 flex-shrink-0">
-        <Button variant="outline" size="sm" className="w-full justify-start gap-2 h-8">
+        <Button
+          variant="outline"
+          size="sm"
+          className="w-full justify-start gap-2 h-8"
+          onClick={handleNewChat}
+        >
           <Plus className="w-3.5 h-3.5" />
           <span className="text-sm">{t('sidebar.newChat')}</span>
         </Button>
@@ -141,6 +165,7 @@ export function Sidebar() {
       <div className="p-3 border-t flex-shrink-0">
         <button
           type="button"
+          onClick={() => router.push('/settings')}
           className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors"
         >
           <Settings className="w-4 h-4" />

@@ -1,16 +1,34 @@
 'use client'
 
+import { useEffect } from 'react'
+import { useRouter } from 'next/navigation'
 import { useTheme } from 'next-themes'
-import { Sun, Moon, Bell, Search, Layers } from 'lucide-react'
+import { Sun, Moon, Bell, Search, Layers, LogOut } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { useTranslation } from '@/lib/i18n'
 import { useWorkspaceStore } from '@/lib/store/workspace'
+import { useAuthStore } from '@/lib/store/auth'
 
 export function TopBar() {
   const { theme, setTheme } = useTheme()
   const { t, language } = useTranslation()
   const setLanguage = useWorkspaceStore((s) => s.setLanguage)
+  const { isLoggedIn, username, logout, hydrate } = useAuthStore()
+  const router = useRouter()
+
+  useEffect(() => {
+    hydrate()
+  }, [hydrate])
+
+  const initials = username
+    ? username.slice(0, 2).toUpperCase()
+    : 'U'
+
+  const handleLogout = () => {
+    logout()
+    router.push('/')
+  }
 
   return (
     <header className="flex h-14 items-center gap-4 border-b bg-background px-4 flex-shrink-0">
@@ -55,8 +73,14 @@ export function TopBar() {
           <Moon className="absolute w-4 h-4 rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100" />
         </Button>
 
+        {isLoggedIn && (
+          <Button variant="ghost" size="icon" className="h-8 w-8" onClick={handleLogout} title="Logout">
+            <LogOut className="w-4 h-4" />
+          </Button>
+        )}
+
         <div className="w-7 h-7 rounded-full bg-gradient-to-br from-violet-500 to-indigo-500 flex items-center justify-center text-white text-xs font-semibold cursor-pointer">
-          U
+          {initials}
         </div>
       </div>
     </header>

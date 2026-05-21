@@ -1,18 +1,24 @@
+'use client'
+
 import { useCallback } from 'react'
 import type { ConversationMode } from '@/types'
 import { getResponses, getWorkflowSteps } from '@/lib/simulation/responses'
 import { streamText, detectMode, detectLanguage } from '@/lib/simulation/engine'
 import { useWorkspaceStore } from '@/lib/store/workspace'
+import { useAuthStore } from '@/lib/store/auth'
+import { useRealAIFlow } from './useRealAIFlow'
 
 export function useAIFlow() {
   const store = useWorkspaceStore()
+  const { isLoggedIn } = useAuthStore()
+  const { runRealFlow, stopFlow, ensureConversation } = useRealAIFlow()
 
   const resetStatuses = useCallback(() => {
     const names = ['ChatGPT', 'Claude', 'Gemini', 'DeepSeek', 'System'] as const
     names.forEach((name) => store.setAIStatus(name, 'idle'))
   }, [store])
 
-  const runFlow = useCallback(
+  const runSimulatedFlow = useCallback(
     async (userInput: string) => {
       if (store.isFlowRunning) return
       const mode: ConversationMode = detectMode(userInput)
@@ -65,5 +71,21 @@ export function useAIFlow() {
     [store, resetStatuses]
   )
 
-  return { runFlow }
+  const runFlow = useCallback(
+    async (userInput: string) => {
+      if (isLoggedIn) {
+        const convId = await ensureConversation(userInput)
+        if (convId) {
+          await runRealFlow(userInput, convId)
+        } else {
+          await runSimulatedFlow(userInput)
+        }
+      } else {
+        await runSimulatedFlow(userInput)
+      }
+    },
+    [isLoggedIn, runRealFlow, ensureConversation, runSimulatedFlow]
+  )
+
+  return { runFlow, stopFlow }
 }
