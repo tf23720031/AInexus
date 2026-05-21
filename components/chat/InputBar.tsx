@@ -2,6 +2,7 @@
 
 import { useState, useRef } from 'react'
 import { Send, Paperclip } from 'lucide-react'
+import { useTranslation } from '@/lib/i18n'
 import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
 
@@ -13,6 +14,7 @@ interface Props {
 export function InputBar({ onSend, disabled }: Props) {
   const [value, setValue] = useState('')
   const textareaRef = useRef<HTMLTextAreaElement>(null)
+  const { t } = useTranslation()
 
   const handleSend = () => {
     const trimmed = value.trim()
@@ -49,7 +51,7 @@ export function InputBar({ onSend, disabled }: Props) {
             >
               <Paperclip className="w-4 h-4" />
             </TooltipTrigger>
-            <TooltipContent>File attach coming soon</TooltipContent>
+            <TooltipContent>{t('chat.fileAttachSoon')}</TooltipContent>
           </Tooltip>
         </TooltipProvider>
 
@@ -59,7 +61,7 @@ export function InputBar({ onSend, disabled }: Props) {
           value={value}
           onChange={handleInput}
           onKeyDown={handleKeyDown}
-          placeholder="Ask anything... (Ctrl+Enter to send)"
+          placeholder={t('chat.placeholder')}
           disabled={disabled}
           className="flex-1 resize-none bg-transparent text-sm outline-none placeholder:text-muted-foreground disabled:opacity-50 py-1"
           style={{ minHeight: '24px', maxHeight: '160px' }}
@@ -75,7 +77,7 @@ export function InputBar({ onSend, disabled }: Props) {
         </Button>
       </div>
       <p className="mt-1 text-center text-xs text-muted-foreground">
-        Ctrl+Enter to send. AI Nexus may produce inaccurate results.
+        {t('chat.disclaimer')}
       </p>
     </div>
   )

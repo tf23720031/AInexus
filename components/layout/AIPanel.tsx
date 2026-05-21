@@ -1,6 +1,7 @@
 'use client'
 
 import { useWorkspaceStore } from '@/lib/store/workspace'
+import { useTranslation } from '@/lib/i18n'
 import { AI_CONFIGS, ONLINE_MEMBERS } from '@/lib/ai-config'
 import { cn } from '@/lib/utils'
 import { Check, Circle, Loader2 } from 'lucide-react'
@@ -18,13 +19,14 @@ function SectionLabel({ label }: { label: string }) {
 
 export function AIPanel() {
   const { aiStatuses, workflowSteps, tokenUsage, tokenLimit } = useWorkspaceStore()
+  const { t } = useTranslation()
 
   const aiEntries = Object.values(AI_CONFIGS).filter((a) => a.name !== 'System')
   const pct = Math.round((tokenUsage / tokenLimit) * 100)
 
   return (
     <aside className="flex flex-col w-72 border-l bg-background flex-shrink-0 overflow-y-auto">
-      <SectionLabel label="AI Status" />
+      <SectionLabel label={t('panel.aiStatus')} />
       <div className="space-y-1 px-3">
         {aiEntries.map((ai) => {
           const status = aiStatuses[ai.name]
@@ -51,7 +53,7 @@ export function AIPanel() {
                     status === 'idle' && 'text-muted-foreground'
                   )}
                 >
-                  {status === 'thinking' ? 'Thinking...' : status === 'done' ? 'Done' : 'Idle'}
+                  {status === 'thinking' ? t('panel.thinking') : status === 'done' ? t('panel.done') : t('panel.idle')}
                 </p>
               </div>
               {status === 'thinking' && (
@@ -67,10 +69,10 @@ export function AIPanel() {
 
       <Separator className="mt-3" />
 
-      <SectionLabel label="Workflow Steps" />
+      <SectionLabel label={t('panel.workflowSteps')} />
       <div className="space-y-1 px-3">
         {workflowSteps.length === 0 ? (
-          <p className="text-xs text-muted-foreground px-2 py-1">No active workflow</p>
+          <p className="text-xs text-muted-foreground px-2 py-1">{t('panel.noWorkflow')}</p>
         ) : (
           workflowSteps.map((step, i) => (
             <div key={step.id} className="flex items-start gap-2 px-2 py-1.5">
@@ -95,11 +97,11 @@ export function AIPanel() {
 
       <Separator className="mt-3" />
 
-      <SectionLabel label="Token Usage" />
+      <SectionLabel label={t('panel.tokenUsage')} />
       <div className="px-4 py-2">
         <div className="flex justify-between text-xs mb-1.5">
-          <span className="text-muted-foreground">{tokenUsage.toLocaleString()} used</span>
-          <span className="text-muted-foreground">{tokenLimit.toLocaleString()} limit</span>
+          <span className="text-muted-foreground">{tokenUsage.toLocaleString()} {t('panel.used')}</span>
+          <span className="text-muted-foreground">{tokenLimit.toLocaleString()} {t('panel.limit')}</span>
         </div>
         <div className="h-1.5 rounded-full bg-muted overflow-hidden">
           <div
@@ -110,12 +112,12 @@ export function AIPanel() {
             style={{ width: `${pct}%` }}
           />
         </div>
-        <p className="text-[10px] text-muted-foreground mt-1">{pct}% used this session</p>
+        <p className="text-[10px] text-muted-foreground mt-1">{pct}{t('panel.usedPct')}</p>
       </div>
 
       <Separator className="mt-1" />
 
-      <SectionLabel label="Online Members" />
+      <SectionLabel label={t('panel.onlineMembers')} />
       <div className="px-3 py-2 space-y-2">
         {ONLINE_MEMBERS.map((member) => (
           <div key={member.id} className="flex items-center gap-2">

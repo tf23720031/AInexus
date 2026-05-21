@@ -1,6 +1,7 @@
 'use client'
 
 import { useWorkspaceStore } from '@/lib/store/workspace'
+import { useTranslation } from '@/lib/i18n'
 import { AI_CONFIGS, ONLINE_MEMBERS } from '@/lib/ai-config'
 import { cn } from '@/lib/utils'
 import {
@@ -28,6 +29,7 @@ function SectionHeader({ label }: { label: string }) {
 export function Sidebar() {
   const { conversations, activeConversationId, aiStatuses, setActiveConversation } =
     useWorkspaceStore()
+  const { t } = useTranslation()
 
   const aiEntries = Object.values(AI_CONFIGS)
 
@@ -36,12 +38,12 @@ export function Sidebar() {
       <div className="p-3 flex-shrink-0">
         <Button variant="outline" size="sm" className="w-full justify-start gap-2 h-8">
           <Plus className="w-3.5 h-3.5" />
-          <span className="text-sm">New Chat</span>
+          <span className="text-sm">{t('sidebar.newChat')}</span>
         </Button>
       </div>
 
       <ScrollArea className="flex-1">
-        <SectionHeader label="Conversations" />
+        <SectionHeader label={t('sidebar.conversations')} />
         <nav className="space-y-0.5 px-2">
           {conversations.map((conv) => (
             <button
@@ -66,7 +68,7 @@ export function Sidebar() {
 
         <Separator className="my-2" />
 
-        <SectionHeader label="AI Providers" />
+        <SectionHeader label={t('sidebar.aiProviders')} />
         <div className="space-y-0.5 px-2">
           {aiEntries.map((ai) => {
             const status = aiStatuses[ai.name]
@@ -99,9 +101,9 @@ export function Sidebar() {
 
         <Separator className="my-2" />
 
-        <SectionHeader label="Workflows" />
+        <SectionHeader label={t('sidebar.workflows')} />
         <div className="space-y-0.5 px-2">
-          {['Python Debug Flow', 'Report Generation'].map((name) => (
+          {[t('sidebar.workflows.pythonDebug'), t('sidebar.workflows.reportGen')].map((name) => (
             <div
               key={name}
               className="flex items-center gap-2 rounded-md px-2 py-1.5 hover:bg-accent cursor-pointer transition-colors"
@@ -115,11 +117,11 @@ export function Sidebar() {
 
         <Separator className="my-2" />
 
-        <SectionHeader label="Groups" />
+        <SectionHeader label={t('sidebar.groups')} />
         <div className="px-2">
           <div className="flex items-center gap-2 rounded-md px-2 py-1.5 hover:bg-accent cursor-pointer transition-colors">
             <Users className="w-3.5 h-3.5 flex-shrink-0 text-muted-foreground" />
-            <span className="text-sm flex-1">Dev Team Alpha</span>
+            <span className="text-sm flex-1">{t('sidebar.groups.devTeam')}</span>
             <div className="flex -space-x-1">
               {ONLINE_MEMBERS.slice(0, 3).map((m) => (
                 <div
@@ -142,7 +144,7 @@ export function Sidebar() {
           className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors"
         >
           <Settings className="w-4 h-4" />
-          <span>Settings</span>
+          <span>{t('sidebar.settings')}</span>
         </button>
       </div>
     </aside>

@@ -4,9 +4,13 @@ import { useTheme } from 'next-themes'
 import { Sun, Moon, Bell, Search, Layers } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { useTranslation } from '@/lib/i18n'
+import { useWorkspaceStore } from '@/lib/store/workspace'
 
 export function TopBar() {
   const { theme, setTheme } = useTheme()
+  const { t, language } = useTranslation()
+  const setLanguage = useWorkspaceStore((s) => s.setLanguage)
 
   return (
     <header className="flex h-14 items-center gap-4 border-b bg-background px-4 flex-shrink-0">
@@ -21,7 +25,7 @@ export function TopBar() {
         <div className="relative">
           <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground" />
           <Input
-            placeholder="Search conversations..."
+            placeholder={t('topbar.search')}
             className="pl-8 h-8 text-sm bg-muted border-0 focus-visible:ring-1"
           />
         </div>
@@ -31,6 +35,14 @@ export function TopBar() {
         <Button variant="ghost" size="icon" className="h-8 w-8 relative">
           <Bell className="w-4 h-4" />
           <span className="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full bg-primary" />
+        </Button>
+
+        <Button
+          variant="ghost"
+          className="text-xs font-medium px-2 h-8"
+          onClick={() => setLanguage(language === 'zh' ? 'en' : 'zh')}
+        >
+          {t('lang.toggle')}
         </Button>
 
         <Button

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from 'react'
 import { useWorkspaceStore } from '@/lib/store/workspace'
+import { useTranslation } from '@/lib/i18n'
 import { useAIFlow } from '@/hooks/useAIFlow'
 import { MessageBubble } from './MessageBubble'
 import { InputBar } from './InputBar'
@@ -11,6 +12,7 @@ import { Layers } from 'lucide-react'
 export function ChatArea() {
   const { conversations, activeConversationId, isFlowRunning, sendUserMessage } =
     useWorkspaceStore()
+  const { t } = useTranslation()
   const { runFlow } = useAIFlow()
   const bottomRef = useRef<HTMLDivElement>(null)
 
@@ -29,7 +31,7 @@ export function ChatArea() {
     return (
       <div className="flex flex-1 flex-col items-center justify-center gap-3 text-muted-foreground">
         <Layers className="w-10 h-10 opacity-20" />
-        <p className="text-sm">Select a conversation or start a new one</p>
+        <p className="text-sm">{t('chat.empty')}</p>
       </div>
     )
   }
@@ -39,7 +41,7 @@ export function ChatArea() {
       <div className="border-b px-4 py-3">
         <h2 className="font-semibold text-sm">{conversation.title}</h2>
         <p className="text-xs text-muted-foreground capitalize">
-          {conversation.mode.replace('_', ' ')} mode
+          {t(`chat.mode.${conversation.mode}`)}
         </p>
       </div>
 
