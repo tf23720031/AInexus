@@ -45,9 +45,3 @@ export const AI_CONFIGS: Record<AIName, AIConfig> = {
     borderClass: 'border-amber-200 dark:border-amber-800',
   },
 }
-
-export const ONLINE_MEMBERS = [
-  { id: '1', name: 'Alex Chen', initials: 'AC' },
-  { id: '2', name: 'Maria Torres', initials: 'MT' },
-  { id: '3', name: 'Sam Park', initials: 'SP' },
-]

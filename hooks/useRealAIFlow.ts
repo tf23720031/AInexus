@@ -81,7 +81,7 @@ export function useRealAIFlow() {
             if (idx !== undefined) store.setWorkflowStepStatus(String(idx), 'done')
             store.incrementTokens(Math.ceil((aiContentMap[ai]?.length || 0) / 4))
           } else if (event.type === 'error') {
-            console.error('SSE error:', event.content)
+            store.addSystemMessage(`err-${Date.now()}`, event.content, true)
           }
         })
       } catch (err) {

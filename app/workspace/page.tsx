@@ -1,19 +1,27 @@
-import { TopBar } from '@/components/layout/TopBar'
-import { Sidebar } from '@/components/layout/Sidebar'
-import { AIPanel } from '@/components/layout/AIPanel'
+'use client'
+
+import { useEffect } from 'react'
+import { IconRail } from '@/components/layout/IconRail'
+import { ChannelSidebar } from '@/components/layout/ChannelSidebar'
+import { MemberList } from '@/components/layout/MemberList'
 import { ChatArea } from '@/components/chat/ChatArea'
+import { useProvidersStore } from '@/lib/store/providers'
 
 export default function WorkspacePage() {
+  const { hydrate } = useProvidersStore()
+
+  useEffect(() => {
+    hydrate()
+  }, [hydrate])
+
   return (
-    <div className="flex flex-col h-screen bg-background">
-      <TopBar />
-      <div className="flex flex-1 min-h-0">
-        <Sidebar />
-        <main className="flex flex-1 min-w-0 min-h-0">
-          <ChatArea />
-        </main>
-        <AIPanel />
-      </div>
+    <div className="flex h-screen bg-[var(--chat-bg)]">
+      <IconRail />
+      <ChannelSidebar />
+      <main className="flex flex-1 min-w-0 min-h-0">
+        <ChatArea />
+      </main>
+      <MemberList />
     </div>
   )
 }

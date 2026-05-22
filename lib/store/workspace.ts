@@ -25,6 +25,8 @@ interface WorkspaceStore {
   incrementTokens: (amount: number) => void
   setFlowRunning: (running: boolean) => void
 
+  addSystemMessage: (id: string, content: string, isError?: boolean) => void
+
   // Real backend support
   addBackendConversation: (id: string, title: string, mode: string) => void
   loadBackendConversations: (convs: Array<{ id: string; title: string; mode: string; messages: Message[] }>) => void
@@ -116,6 +118,23 @@ export const useWorkspaceStore = create<WorkspaceStore>((set, get) => ({
               ),
             }
           : c
+      ),
+    }))
+  },
+
+  addSystemMessage: (id, content, isError = false) => {
+    const { activeConversationId } = get()
+    const message: Message = {
+      id,
+      type: 'system',
+      content,
+      timestamp: Date.now(),
+      isStreaming: false,
+      isError,
+    }
+    set((state) => ({
+      conversations: state.conversations.map((c) =>
+        c.id === activeConversationId ? { ...c, messages: [...c.messages, message] } : c
       ),
     }))
   },

@@ -1,6 +1,10 @@
+'use client'
+
+import Link from 'next/link'
 import type { Message } from '@/types'
 import { AI_CONFIGS } from '@/lib/ai-config'
 import { cn } from '@/lib/utils'
+import { AlertTriangle, Info } from 'lucide-react'
 import ReactMarkdown from 'react-markdown'
 
 interface Props {
@@ -61,7 +65,37 @@ function AIBubble({ message }: { message: Message }) {
   )
 }
 
+function SystemBubble({ message }: { message: Message }) {
+  return (
+    <div className="flex justify-center my-1">
+      <div
+        className={cn(
+          'flex items-start gap-2.5 rounded-lg border px-4 py-3 text-sm max-w-lg',
+          message.isError
+            ? 'border-destructive/40 bg-destructive/5 text-destructive'
+            : 'border-muted bg-muted/40 text-muted-foreground'
+        )}
+      >
+        {message.isError ? (
+          <AlertTriangle className="w-4 h-4 mt-0.5 flex-shrink-0" />
+        ) : (
+          <Info className="w-4 h-4 mt-0.5 flex-shrink-0" />
+        )}
+        <div className="space-y-1">
+          <p>{message.content}</p>
+          {message.isError && (
+            <Link href="/settings" className="underline text-xs font-medium">
+              前往 API 設定 →
+            </Link>
+          )}
+        </div>
+      </div>
+    </div>
+  )
+}
+
 export function MessageBubble({ message }: Props) {
   if (message.type === 'user') return <UserBubble content={message.content} />
+  if (message.type === 'system') return <SystemBubble message={message} />
   return <AIBubble message={message} />
 }
