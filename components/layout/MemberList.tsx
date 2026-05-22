@@ -62,7 +62,6 @@ export function MemberList() {
                         className={cn(
                           'absolute -bottom-0.5 -right-0.5 w-2 h-2 rounded-full ring-1 ring-[var(--member-bg)]',
                           p.status === 'online' && 'bg-emerald-500',
-                          p.status === 'validating' && 'bg-amber-500',
                           (p.status === 'offline' || p.status === 'error') && 'bg-muted-foreground/40'
                         )}
                       />
