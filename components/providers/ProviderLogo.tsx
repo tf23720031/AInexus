@@ -123,6 +123,7 @@ export function ProviderLogo({ providerId, size = 24, className, name }: Provide
         return <MistralLogo size={size} />
       case 'deepseek':
         return <DeepSeekLogo size={size} />
+      case 'custom':
       default:
         return <CustomLogo size={size} name={name} />
     }
