@@ -8,12 +8,13 @@ export type WorkflowStepStatus = 'pending' | 'active' | 'done'
 
 export interface Message {
   id: string
-  type: 'user' | 'ai'
+  type: 'user' | 'ai' | 'system'
   aiName?: AIName
   aiRole?: string
   content: string
   timestamp: number
   isStreaming: boolean
+  isError?: boolean
 }
 
 export interface WorkflowStep {
@@ -41,4 +42,26 @@ export interface AIResponse {
   aiName: AIName
   role: string
   content: string
+}
+
+export type ProviderStatus = 'online' | 'offline' | 'validating' | 'error'
+
+export type BuiltinProviderId =
+  | 'openai'
+  | 'claude'
+  | 'gemini'
+  | 'grok'
+  | 'mistral'
+  | 'deepseek'
+  | 'custom'
+
+export interface ConfiguredProvider {
+  id: string
+  providerId: BuiltinProviderId
+  displayName: string
+  model: string
+  apiKey: string
+  apiBaseUrl?: string
+  status: ProviderStatus
+  errorMessage?: string
 }
